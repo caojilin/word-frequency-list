@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Word Counter</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        max-width: 600px;
+        margin: auto;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+
+      button {
+        padding: 10px 15px;
+        cursor: pointer;
+      }
+
+      table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+
+      th {
+        background: #f4f4f4;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Word Count Dictionary</h2>
+
+    <input
+      id="wordInput"
+      placeholder="Enter words (comma, space, or newline separated)"
+    />
+    <button onclick="addWords()">Add Words</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Word</th>
+          <th>Count</th>
+          <th>Length</th>
+        </tr>
+      </thead>
+      <tbody id="output"></tbody>
+    </table>
+
+    <script>
+      const counts = {};
+
+      function parseWords(text) {
+        return text
+          .split(/[\s,]+/)
+          .map((w) => w.trim().toLowerCase())
+          .map((w) => w.replace(/^'+|'+$/g, "")) // remove leading/trailing '
+          .filter(Boolean);
+      }
+
+      function addWords() {
+        const input = document.getElementById("wordInput");
+        const words = parseWords(input.value);
+
+        words.forEach((word) => {
+          counts[word] = (counts[word] || 0) + 1;
+        });
+
+        input.value = "";
+        render();
+      }
+
+      function render() {
+        const tbody = document.getElementById("output");
+
+        const sorted = Object.entries(counts).sort(
+          (a, b) => a[0].length - b[0].length || a[0].localeCompare(b[0]),
+        );
+
+        tbody.innerHTML = sorted
+          .map(
+            ([word, count]) => `
+          <tr>
+            <td>${word}</td>
+            <td>${count}</td>
+            <td>${word.length}</td>
+          </tr>
+        `,
+          )
+          .join("");
+      }
+    </script>
+  </body>
+</html>
